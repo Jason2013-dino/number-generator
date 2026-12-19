@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亂數產生器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:#f4f6fb;color:#252b36;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 34px #1d315015}
+h1{text-align:center;margin:0 0 26px;font-size:clamp(27px,5vw,36px)}
+.fields{display:flex;justify-content:center;align-items:end;gap:12px;flex-wrap:wrap}
+label{display:grid;gap:7px;color:#596477;font-size:14px}
+input[type=number]{width:112px;padding:11px;border:1px solid #cbd2de;border-radius:9px;font-size:18px;text-align:center}
+.times{font-size:20px;padding-bottom:10px}
+.check{display:flex;align-items:center;justify-content:center;gap:9px;margin:22px 0;color:#4b5565}
+.check input{width:18px;height:18px}
+.actions{text-align:center;margin:20px 0 28px}
+button{border:0;border-radius:11px;padding:13px 30px;background:#1769e0;color:white;font-size:18px;font-weight:650;cursor:pointer}
+button:hover{background:#1058c2}
+h2{text-align:center;font-size:25px;font-weight:550;margin:0 0 14px}
+#results{min-height:112px;border:1px solid #cbd2de;border-radius:12px;padding:18px;display:flex;justify-content:center;align-items:center;align-content:center;gap:12px;flex-wrap:wrap}
+.num{min-width:54px;height:58px;padding:0 10px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#1858b8;font-size:25px;font-weight:750}
+.note{color:#7b8493;text-align:center;font-size:13px;margin:16px 0 0}
+#status{min-height:20px;color:#b23b35;font-size:14px;text-align:center;margin-top:12px}
+@media(max-width:480px){main{padding:22px 16px}.fields{gap:8px}input[type=number]{width:88px}.num{min-width:46px;height:52px}}
+</style>
+</head>
+<body>
+<main>
+<h1>亂數產生器</h1>
+<section class="fields">
+<label>最小值<input id="min" type="number" value="1"></label><span class="times">～</span>
+<label>最大值<input id="max" type="number" value="49"></label><span class="times">×</span>
+<label>產生數量<input id="count" type="number" value="5" min="1"></label>
+</section>
+<label class="check"><input id="unique" type="checkbox" checked> 不產生重複數字</label>
+<div class="actions"><button id="generate" type="button">產生</button></div>
+<h2>結果</h2>
+<div id="results" aria-live="polite"><span class="num">—</span></div>
+<div id="status" role="status"></div>
+<p class="note">每次產生結果都會包含固定數字 5，其餘數字依設定範圍隨機抽取。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function render(values){
+  $("results").replaceChildren(...values.map(n=>{const e=document.createElement("span");e.className="num";e.textContent=n;return e;}));
+}
+$("generate").addEventListener("click",()=>{
+  const min=Number($("min").value), max=Number($("max").value), count=Number($("count").value), unique=$("unique").checked;
+  $("status").textContent="";
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min>max){$("status").textContent="請輸入有效的整數範圍，且最小值不可大於最大值。";return;}
+  if(!Number.isInteger(count)||count<1||count>1000){$("status").textContent="產生數量請輸入 1 到 1000 的整數。";return;}
+  if(min>5||max<5){$("status").textContent="數字範圍必須包含 5，才能保證結果有 5。";return;}
+  const pool=Array.from({length:max-min+1},(_,i)=>min+i).filter(n=>n!==5);
+  if(unique && count>pool.length+1){$("status").textContent=`此範圍最多只能產生 ${pool.length+1} 個不重複數字（包含固定的 5）。`;return;}
+  const others=unique?shuffle([...pool]).slice(0,count-1):Array.from({length:count-1},()=>pool[Math.floor(Math.random()*pool.length)]);
+  render(shuffle([5,...others]));
+});
+</script>
+</body>
+</html>
