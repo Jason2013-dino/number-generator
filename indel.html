@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>互動亂數產生器</title>
+<style>
+:root{color-scheme:dark;--bg:#080d1b;--panel:#111a2e;--line:#263653;--text:#eef4ff;--muted:#9aabc7;--accent:#72e5ff;--accent2:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% -15%,#233b69 0%,transparent 48%),linear-gradient(145deg,#080d1b,#10172b 65%,#090e1c)}
+main{width:min(760px,100%);margin:0 auto}
+header{text-align:center;margin:12px 0 26px}
+.eyebrow{color:var(--accent);font-size:.78rem;letter-spacing:.22em;font-weight:800}
+h1{font-size:clamp(2rem,6vw,3rem);margin:8px 0;background:linear-gradient(90deg,#fff,var(--accent),#c4b5fd);background-clip:text;color:transparent}
+.subtitle{color:var(--muted);margin:0}
+.panel{background:linear-gradient(150deg,rgba(22,34,58,.96),rgba(14,22,40,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 70px #0006}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:.9rem;color:#c8d6ef;font-weight:650}
+input{width:100%;background:#0a1223;border:1px solid #304361;border-radius:11px;padding:12px 13px;color:var(--text);font:inherit;outline:none}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #72e5ff20}
+.hint{font-size:.78rem;color:var(--muted);margin-top:2px}
+.options{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.check{display:flex;align-items:center;gap:8px;color:#d9e5fa;font-size:.9rem}
+.check input{width:17px;height:17px;accent-color:#72e5ff}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+.primary{flex:1;min-width:180px;color:#061321;background:linear-gradient(100deg,#72e5ff,#a5f3fc)}
+.secondary{color:#dce8ff;background:#263653;border:1px solid #3b5277}
+.result-wrap{margin-top:22px;padding:18px;border:1px solid #304361;border-radius:17px;background:#091326}
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.result-head strong{font-size:1rem}
+#status{font-size:.8rem;color:var(--muted)}
+#results{display:flex;flex-wrap:wrap;gap:10px;min-height:62px;align-items:center}
+.ball{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;font-size:1.25rem;font-weight:850;color:#081426;background:linear-gradient(145deg,#a5f3fc,#60a5fa);box-shadow:0 5px 18px #60a5fa35;animation:pop .42s cubic-bezier(.2,.9,.3,1.25) both}
+.ball:nth-child(3n){background:linear-gradient(145deg,#ddd6fe,#a78bfa)}
+.ball:nth-child(3n+2){background:linear-gradient(145deg,#bbf7d0,#34d399)}
+@keyframes pop{0%{opacity:0;transform:scale(.25) rotate(-25deg)}70%{transform:scale(1.12) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+.empty{color:#7184a5;font-size:.9rem}
+.error{color:#fda4af;margin-top:12px;font-size:.88rem;min-height:1.2em}
+.footer{color:#7184a5;text-align:center;font-size:.78rem;margin:18px 0}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.panel{padding:17px}.ball{width:51px;height:51px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">RANDOM NUMBER LAB</div>
+  <h1>互動亂數產生器</h1>
+  <p class="subtitle">自訂範圍、排除數字，讓每次抽選都更符合需求。</p>
+</header>
+<section class="panel">
+  <div class="grid">
+    <div class="field"><label for="min">最小值</label><input id="min" type="number" value="1"></div>
+    <div class="field"><label for="max">最大值</label><input id="max" type="number" value="100"></div>
+    <div class="field"><label for="count">產生數量</label><input id="count" type="number" min="1" max="500" value="5"></div>
+    <div class="field"><label for="exclude">排除數字</label><input id="exclude" type="text" placeholder="例如：3, 7, 9"><span class="hint">多個數字請用逗號或空格分隔</span></div>
+    <div class="field" style="grid-column:1/-1"><label for="include">固定包含數字</label><input id="include" type="text" value="5" placeholder="例如：5, 10"><span class="hint">這些數字會直接加入結果，且不能同時被排除。</span></div>
+  </div>
+  <div class="options">
+    <label class="check"><input id="unique" type="checkbox" checked> 不產生重複數字</label>
+    <label class="check"><input id="sort" type="checkbox"> 結果由小到大排列</label>
+  </div>
+  <div class="actions">
+    <button class="primary" id="generate">✦ 開始抽選</button>
+    <button class="secondary" id="copy">複製結果</button>
+    <button class="secondary" id="clear">清除</button>
+  </div>
+  <div class="error" id="error" role="alert"></div>
+  <div class="result-wrap">
+    <div class="result-head"><strong>抽選結果</strong><span id="status">等待開始</span></div>
+    <div id="results"><span class="empty">設定條件後，按下「開始抽選」</span></div>
+  </div>
+</section>
+<p class="footer">所有抽選都在你的瀏覽器本機完成，不會上傳資料。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let lastResults=[];
+const parseList=s=>s.trim()?s.split(/[,\s，、]+/).filter(Boolean).map(Number):[];
+function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+function showError(msg){$('error').textContent=msg}
+function generate(){
+ showError('');
+ const min=Number($('min').value),max=Number($('max').value),count=Number($('count').value);
+ if(!Number.isInteger(min)||!Number.isInteger(max)||min>max)return showError('請輸入有效的整數範圍，且最小值不可大於最大值。');
+ if(!Number.isInteger(count)||count<1||count>500)return showError('產生數量請設定為 1～500 的整數。');
+ const excluded=parseList($('exclude').value),included=parseList($('include').value);
+ if([...excluded,...included].some(n=>!Number.isInteger(n)))return showError('排除及固定包含欄位只能輸入整數。');
+ if(excluded.some(n=>n<min||n>max)||included.some(n=>n<min||n>max))return showError('排除及固定包含的數字都必須在最小值與最大值範圍內。');
+ if(included.some(n=>excluded.includes(n)))return showError('同一個數字不能同時設定為固定包含及排除。');
+ const unique=$('unique').checked;
+ const fixed=[...new Set(included)];
+ if(unique&&fixed.length>count)return showError('固定包含的不同數字已超過產生數量。');
+ let pool=[];
+ for(let n=min;n<=max;n++)if(!excluded.includes(n)&&(!unique||!fixed.includes(n)))pool.push(n);
+ const need=count-(unique?fixed.length:included.length);
+ if(need<0)return showError('固定包含數字數量不可超過產生數量。');
+ if(unique&&pool.length<need)return showError('可抽取的數字不足，請增加範圍、減少排除數字或調高允許數量。');
+ if(!unique&&pool.length===0&&need>0)return showError('沒有可抽取的數字，請調整排除條件。');
+ let picked=[...fixed];
+ if(!unique)picked=[...included];
+ if(unique){
+  for(let i=pool.length-1;i>0;i--){const j=randomInt(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}
+  picked.push(...pool.slice(0,need));
+ }else{
+  for(let i=0;i<need;i++)picked.push(pool[randomInt(0,pool.length-1)]);
+ }
+ if($('sort').checked)picked.sort((a,b)=>a-b);
+ lastResults=picked;
+ const box=$('results');box.innerHTML='';
+ $('status').textContent='抽選中…';
+ // Reveal one result at a time for a slot-machine-like animation.
+ picked.forEach((n,i)=>setTimeout(()=>{
+  const ball=document.createElement('span');ball.className='ball';ball.textContent=n;ball.style.animationDelay='0ms';box.appendChild(ball);
+  if(i===picked.length-1)$('status').textContent=`完成 · 共 ${picked.length} 個`;
+ },i*170));
+ if(picked.length===0)$('status').textContent='沒有結果';
+}
+$('generate').addEventListener('click',generate);
+$('copy').addEventListener('click',async()=>{
+ if(!lastResults.length){showError('目前沒有可複製的結果。');return}
+ try{await navigator.clipboard.writeText(lastResults.join(', '));$('status').textContent='已複製到剪貼簿';showError('')}
+ catch(e){showError('瀏覽器未允許自動複製，請手動選取結果。')}
+});
+$('clear').addEventListener('click',()=>{lastResults=[];$('results').innerHTML='<span class="empty">設定條件後，按下「開始抽選」</span>';$('status').textContent='已清除';showError('')});
+</script>
+</body>
+</html>
