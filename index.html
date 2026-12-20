@@ -4,474 +4,915 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jason | 互動亂數產生器</title>
+<title>107班專用抽籤系統</title>
 
 <style>
-:root{
-  color-scheme:dark;
+:root {
   --bg:#080d1b;
   --panel:#111a2e;
-  --accent:#72e5ff;
   --text:#eef4ff;
+  --muted:#9aabc7;
+  --accent:#72e5ff;
+  --line:#263653;
+  --font-size:16px;
 }
-*{box-sizing:border-box}
 
-body{
+* {
+  box-sizing:border-box;
+}
+
+body {
   margin:0;
   min-height:100vh;
-  padding:28px 16px;
-  font-family:system-ui,sans-serif;
+  padding:25px 15px;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:var(--font-size);
   color:var(--text);
-  background:
-    radial-gradient(ellipse at 50% -15%,#233b69,transparent 48%),
-    #080d1b;
+  background:var(--bg);
+  transition:background .3s,color .3s;
 }
 
-main{width:min(760px,100%);margin:auto}
-
-header{text-align:center;margin:20px 0 28px}
-
-h1{
-  font-size:clamp(2rem,6vw,3rem);
-  background:linear-gradient(90deg,#fff,#72e5ff,#c4b5fd);
-  background-clip:text;
-  color:transparent;
+main {
+  width:min(760px,100%);
+  margin:auto;
 }
 
-.subtitle{color:#9aabc7}
+header {
+  text-align:center;
+  margin:15px 0 25px;
+}
 
-.panel{
+.eyebrow {
+  color:var(--accent);
+  font-size:.8em;
+  letter-spacing:3px;
+  font-weight:bold;
+}
+
+h1 {
+  font-size:2.5em;
+  margin:10px 0;
+  color:var(--accent);
+}
+
+.subtitle {
+  color:var(--muted);
+}
+
+.panel {
   background:var(--panel);
-  border:1px solid #263653;
-  border-radius:22px;
+  border:1px solid var(--line);
+  border-radius:20px;
   padding:22px;
-  box-shadow:0 20px 70px #0006;
+  box-shadow:0 15px 45px #0003;
 }
 
-.grid{
+.tabs {
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.tab {
+  flex:1;
+  background:transparent;
+  color:var(--text);
+  border:1px solid var(--line);
+}
+
+.tab.active {
+  background:var(--accent);
+  color:#101827;
+}
+
+.page {
+  display:none;
+}
+
+.page.active {
+  display:block;
+  animation:fade .25s ease;
+}
+
+@keyframes fade {
+  from {opacity:0;transform:translateY(5px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.grid {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:15px;
 }
 
-.field{display:flex;flex-direction:column;gap:7px}
-
-label{font-size:.9rem;color:#c8d6ef}
-
-input{
-  width:100%;
-  background:#0a1223;
-  border:1px solid #304361;
-  border-radius:11px;
-  padding:12px;
-  color:white;
-  font:inherit;
-}
-
-input:focus{
-  border-color:var(--accent);
-  outline:none;
-}
-
-.hint{font-size:.78rem;color:#9aabc7}
-
-.options,.actions{
+.field {
   display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin:18px 0;
-}
-
-.check{
-  display:flex;
-  align-items:center;
+  flex-direction:column;
   gap:7px;
 }
 
-.check input{width:17px;height:17px}
+label {
+  color:var(--text);
+  font-size:.9em;
+  font-weight:650;
+}
 
-button{
+input,select {
+  width:100%;
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  font:inherit;
+  outline:none;
+}
+
+input:focus,select:focus {
+  border-color:var(--accent);
+}
+
+.hint {
+  color:var(--muted);
+  font-size:.75em;
+}
+
+.options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  margin:20px 0;
+}
+
+.check {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.check input {
+  width:17px;
+  height:17px;
+  accent-color:var(--accent);
+}
+
+button {
   border:0;
-  border-radius:12px;
-  padding:12px 18px;
+  border-radius:11px;
+  padding:12px 17px;
   font:inherit;
   font-weight:bold;
   cursor:pointer;
   transition:.2s;
 }
 
-button:hover{
-  transform:translateY(-2px);
+button:hover {
   filter:brightness(1.15);
+  transform:translateY(-1px);
 }
 
-.primary{
+.primary {
+  background:var(--accent);
+  color:#101827;
   flex:1;
-  color:#061321;
-  background:linear-gradient(100deg,#72e5ff,#a5f3fc);
 }
 
-.secondary{
+.secondary {
+  background:#34425c;
   color:white;
-  background:#263653;
 }
 
-.result-wrap{
-  margin-top:22px;
-  padding:18px;
-  border:1px solid #304361;
-  border-radius:17px;
-  background:#091326;
-}
-
-.result-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:14px;
-}
-
-#results{
+.actions {
   display:flex;
   flex-wrap:wrap;
   gap:10px;
-  min-height:62px;
+}
+
+.result-wrap {
+  margin-top:22px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--bg);
+}
+
+.result-head {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:15px;
+}
+
+#status {
+  color:var(--muted);
+  font-size:.8em;
+}
+
+#results {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  min-height:60px;
   align-items:center;
 }
 
-.ball{
-  width:58px;
-  height:58px;
+.ball {
+  width:55px;
+  height:55px;
   display:grid;
   place-items:center;
   border-radius:50%;
-  font-size:1.25rem;
+  font-size:1.25em;
   font-weight:850;
-  color:#081426;
-  background:linear-gradient(145deg,#a5f3fc,#60a5fa);
-  box-shadow:0 5px 18px #60a5fa35;
-  animation:pop .42s both;
+  color:#101827;
+  background:var(--accent);
+  box-shadow:0 5px 15px #0003;
+  animation:pop .4s ease both;
 }
 
-.ball:nth-child(3n){
-  background:linear-gradient(145deg,#ddd6fe,#a78bfa);
+@keyframes pop {
+  0% {opacity:0;transform:scale(.2) rotate(-20deg)}
+  75% {transform:scale(1.15)}
+  100% {opacity:1;transform:scale(1)}
 }
 
-.ball:nth-child(3n+2){
-  background:linear-gradient(145deg,#bbf7d0,#34d399);
+.empty {
+  color:var(--muted);
+  font-size:.9em;
 }
 
-@keyframes pop{
-  0%{opacity:0;transform:scale(.2) rotate(-25deg)}
-  70%{transform:scale(1.12)}
-  100%{opacity:1;transform:scale(1)}
-}
-
-.error{
-  color:#fda4af;
+.error {
+  color:#fb7185;
   margin-top:12px;
-  min-height:1.2em;
+  min-height:20px;
+  font-size:.85em;
 }
 
-footer{
+.setting {
+  margin-bottom:18px;
+}
+
+.setting h3 {
+  margin:0 0 10px;
+  font-size:1em;
+}
+
+.theme-list {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.theme-btn {
+  border:2px solid transparent;
+  padding:12px 5px;
+  color:white;
+}
+
+.theme-btn.selected {
+  border-color:var(--accent);
+  outline:2px solid var(--accent);
+}
+
+.footer {
   text-align:center;
-  color:#7184a5;
-  margin:20px;
-  font-size:.8rem;
+  color:var(--muted);
+  font-size:.75em;
+  line-height:1.8;
+  margin:20px 0;
 }
 
-@media(max-width:520px){
-  .grid{grid-template-columns:1fr}
-  .panel{padding:17px}
-  .ball{width:51px;height:51px}
+body.light {
+  --bg:#f1f5f9;
+  --panel:#ffffff;
+  --text:#172033;
+  --muted:#64748b;
+  --line:#d5deea;
+}
+
+body.light .secondary {
+  background:#dbe4f0;
+  color:#172033;
+}
+
+body.light .ball {
+  color:#172033;
+}
+
+@media(max-width:520px) {
+  .grid {
+    grid-template-columns:1fr;
+  }
+
+  .panel {
+    padding:16px;
+  }
+
+  .ball {
+    width:48px;
+    height:48px;
+  }
+
+  .theme-list {
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms !important;
+    transition-duration:.01ms !important;
+  }
 }
 </style>
 </head>
 
 <body>
+
 <main>
 
 <header>
-  <div style="color:#72e5ff;letter-spacing:4px;font-weight:bold">
-    JASON'S RANDOM LAB
-  </div>
+  <div class="eyebrow">KKSH 107 CLASS</div>
   <h1>互動亂數產生器</h1>
-  <p class="subtitle">自訂範圍，享受每一次抽選。</p>
+  <p class="subtitle">107班專用抽籤系統</p>
 </header>
 
 <section class="panel">
 
-<div class="grid">
+  <div class="tabs">
+    <button class="tab active" id="tabDraw" onclick="showPage('draw')">
+      抽籤頁面
+    </button>
 
-  <div class="field">
-    <label for="min">最小值</label>
-    <input id="min" type="number" value="1">
+    <button class="tab" id="tabSettings" onclick="showPage('settings')">
+      外觀設定
+    </button>
   </div>
 
-  <div class="field">
-    <label for="max">最大值</label>
-    <input id="max" type="number" value="100">
+  <!-- 抽籤頁面 -->
+  <div class="page active" id="drawPage">
+
+    <div class="grid">
+
+      <div class="field">
+        <label for="min">最小值</label>
+        <input id="min" type="number" value="1">
+      </div>
+
+      <div class="field">
+        <label for="max">最大值</label>
+        <input id="max" type="number" value="100">
+      </div>
+
+      <div class="field">
+        <label for="count">抽選數量</label>
+        <input id="count" type="number" min="1" max="500" value="5">
+      </div>
+
+      <div class="field">
+        <label for="exclude">排除數字</label>
+        <input id="exclude" type="text" placeholder="例如：3, 7, 9">
+        <span class="hint">多個數字請用逗號或空格分隔</span>
+      </div>
+
+    </div>
+
+    <div class="options">
+
+      <label class="check">
+        <input id="unique" type="checkbox" checked>
+        不產生重複數字
+      </label>
+
+      <label class="check">
+        <input id="sort" type="checkbox">
+        結果由小到大排列
+      </label>
+
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="generate">
+        ✦ 開始抽選
+      </button>
+
+      <button class="secondary" id="copy">
+        複製結果
+      </button>
+
+      <button class="secondary" id="clear">
+        清除
+      </button>
+    </div>
+
+    <div class="error" id="error" role="alert"></div>
+
+    <div class="result-wrap">
+
+      <div class="result-head">
+        <strong>抽選結果</strong>
+        <span id="status">等待開始</span>
+      </div>
+
+      <div id="results" aria-live="polite">
+        <span class="empty">設定條件後，按下開始抽選</span>
+      </div>
+
+    </div>
+
   </div>
 
-  <div class="field">
-    <label for="count">產生數量</label>
-    <input id="count" type="number" min="1" max="500" value="5">
+  <!-- 外觀設定頁面 -->
+  <div class="page" id="settingsPage">
+
+    <div class="setting">
+      <h3>顯示模式</h3>
+
+      <select id="displayMode">
+        <option value="dark">深色模式</option>
+        <option value="light">淺色模式</option>
+        <option value="system">跟隨系統</option>
+      </select>
+    </div>
+
+    <div class="setting">
+      <h3>主題顏色</h3>
+
+      <div class="theme-list">
+
+        <button class="theme-btn" data-color="#72e5ff"
+          style="background:#247a9b">
+          科技藍
+        </button>
+
+        <button class="theme-btn" data-color="#a78bfa"
+          style="background:#6946b5">
+          科技紫
+        </button>
+
+        <button class="theme-btn" data-color="#34d399"
+          style="background:#167d5a">
+          薄荷綠
+        </button>
+
+        <button class="theme-btn" data-color="#f9a8d4"
+          style="background:#b64c83">
+          櫻花粉
+        </button>
+
+        <button class="theme-btn" data-color="#fbbf24"
+          style="background:#9a6b0a">
+          活力黃
+        </button>
+
+        <button class="theme-btn" data-color="#94a3b8"
+          style="background:#475569">
+          簡約灰
+        </button>
+
+      </div>
+    </div>
+
+    <div class="setting">
+      <h3>字體大小</h3>
+
+      <input id="fontSize" type="range"
+        min="12" max="24" value="16">
+
+      <span id="fontLabel">16 px</span>
+    </div>
+
+    <div class="setting">
+      <h3>自訂背景顏色</h3>
+      <input id="backgroundColor" type="color" value="#080d1b">
+    </div>
+
+    <div class="setting">
+      <h3>抽選動畫</h3>
+
+      <label class="check">
+        <input id="animation" type="checkbox" checked>
+        啟用抽選動畫
+      </label>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="resetSettings">
+        還原預設設定
+      </button>
+    </div>
+
   </div>
-
-  <div class="field">
-    <label for="exclude">排除數字</label>
-    <input id="exclude" type="text" placeholder="例如：3, 7, 9">
-    <span class="hint">多個數字請用逗號或空格分隔</span>
-  </div>
-
-</div>
-
-<div class="options">
-
-  <label class="check">
-    <input id="unique" type="checkbox" checked>
-    不產生重複數字
-  </label>
-
-  <label class="check">
-    <input id="sort" type="checkbox">
-    結果由小到大排列
-  </label>
-
-</div>
-
-<div class="actions">
-  <button class="primary" id="generate">✦ 開始抽選</button>
-  <button class="secondary" id="copy">複製結果</button>
-  <button class="secondary" id="clear">清除</button>
-</div>
-
-<div class="error" id="error" role="alert"></div>
-
-<div class="result-wrap">
-
-  <div class="result-head">
-    <strong>抽選結果</strong>
-    <span id="status">等待開始</span>
-  </div>
-
-  <div id="results">
-    <span class="hint">設定條件後，按下「開始抽選」</span>
-  </div>
-
-</div>
 
 </section>
 
-<footer>JASON · RANDOM NUMBER LAB</footer>
+<p class="footer">
+  所有抽選與外觀設定均在訪客自己的瀏覽器處理。<br>
+  此為給107班抽籤用｜製作人：Jason
+</p>
 
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 
-// ==================================
-// 管理員專用設定
-// 只有修改這裡才能更改固定數字
-// ==================================
+let lastResults = [];
+let currentAccent = "#72e5ff";
 
+// 固定數字：僅在程式碼中設定，訪客頁面無法修改
 const FIXED_NUMBERS = [5];
 
-// ==================================
+const defaultSettings = {
+  mode:"dark",
+  accent:"#72e5ff",
+  fontSize:16,
+  background:"#080d1b",
+  animation:true
+};
 
-let lastResults = [];
-let animationTimer = [];
+// 頁面切換
+function showPage(page) {
 
-function parseList(s){
-  return s.trim()
-    ? s.split(/[,\s，、]+/).filter(Boolean).map(Number)
-    : [];
+  $("drawPage").classList.toggle("active",page==="draw");
+  $("settingsPage").classList.toggle("active",page==="settings");
+
+  $("tabDraw").classList.toggle("active",page==="draw");
+  $("tabSettings").classList.toggle("active",page==="settings");
+
 }
 
-function randomInt(min,max){
+// 亂數
+function randomInt(min,max) {
   return Math.floor(Math.random()*(max-min+1))+min;
 }
 
-function showError(msg){
-  $('error').textContent = msg;
+// 打亂順序
+function shuffle(array) {
+
+  for(let i=array.length-1;i>0;i--) {
+
+    const j=randomInt(0,i);
+
+    [array[i],array[j]]=[array[j],array[i]];
+
+  }
+
+  return array;
+
 }
 
-function generate(){
+// 解析排除數字
+function parseList(value) {
 
-  animationTimer.forEach(clearTimeout);
-  animationTimer = [];
+  return value.trim()
+    ? value.split(/[,\s，、]+/).filter(Boolean).map(Number)
+    : [];
 
-  showError('');
+}
 
-  const min = Number($('min').value);
-  const max = Number($('max').value);
-  const count = Number($('count').value);
+// 錯誤訊息
+function showError(message) {
+  $("error").textContent=message;
+}
 
-  if(!Number.isSafeInteger(min) ||
-     !Number.isSafeInteger(max) ||
-     min > max){
-    return showError('請輸入有效的整數範圍。');
+// 抽選
+function generate() {
+
+  showError("");
+
+  const min=Number($("min").value);
+  const max=Number($("max").value);
+  const count=Number($("count").value);
+
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min>max) {
+    return showError("請輸入有效的整數範圍。");
   }
 
-  if(!Number.isInteger(count) ||
-     count < 1 || count > 500){
-    return showError('產生數量必須在 1～500 之間。');
+  if(!Number.isInteger(count)||count<1||count>500) {
+    return showError("抽選數量必須介於1至500。");
   }
 
-  const excluded = parseList($('exclude').value);
-  const included = FIXED_NUMBERS;
+  const excluded=parseList($("exclude").value);
 
-  if([...excluded,...included].some(
-    n => !Number.isSafeInteger(n)
-  )){
-    return showError('數字設定無效。');
+  if(excluded.some(n=>!Number.isInteger(n))) {
+    return showError("排除數字只能輸入整數。");
   }
 
-  if([...excluded,...included].some(
-    n => n < min || n > max
-  )){
-    return showError('固定數字及排除數字必須在範圍內。');
+  if(excluded.some(n=>n<min||n>max)) {
+    return showError("排除數字必須在抽選範圍內。");
   }
 
-  if(included.some(n => excluded.includes(n))){
-    return showError('固定數字不能同時被排除。');
+  const fixed=[...new Set(FIXED_NUMBERS)];
+
+  if(fixed.some(n=>n<min||n>max)) {
+    return showError("固定數字不在目前抽選範圍內。");
   }
 
-  const unique = $('unique').checked;
-  const fixed = [...new Set(included)];
-
-  if(unique && fixed.length > count){
-    return showError('固定數字數量超過產生數量。');
+  if(fixed.some(n=>excluded.includes(n))) {
+    return showError("固定數字不能同時設定為排除數字。");
   }
 
-  let pool = [];
+  const unique=$("unique").checked;
 
-  for(let n=min;n<=max;n++){
-    if(!excluded.includes(n) &&
-       (!unique || !fixed.includes(n))){
-      pool.push(n);
-    }
-
-    if(n === Number.MAX_SAFE_INTEGER) break;
+  if(unique&&fixed.length>count) {
+    return showError("抽選數量不足以放入所有固定數字。");
   }
 
-  const need = count - (unique ? fixed.length : included.length);
+  let pool=[];
 
-  if(need < 0){
-    return showError('固定數字數量不可超過產生數量。');
+  for(let n=min;n<=max;n++) {
+
+    if(excluded.includes(n)) continue;
+    if(unique&&fixed.includes(n)) continue;
+
+    pool.push(n);
+
   }
 
-  if(unique && pool.length < need){
-    return showError('可抽選數字不足，請調整條件。');
+  const need=count-fixed.length;
+
+  if(unique&&pool.length<need) {
+    return showError("可抽選數字不足，請調整範圍或排除條件。");
   }
 
-  if(!unique && pool.length === 0 && need > 0){
-    return showError('沒有可抽選的數字。');
+  if(!unique&&pool.length===0&&need>0) {
+    return showError("沒有可抽選的數字。");
   }
 
-  let picked = [...fixed];
+  let picked=[...fixed];
 
-  if(!unique){
-    picked = [...included];
-  }
+  if(unique) {
 
-  if(unique){
-
-    for(let i=pool.length-1;i>0;i--){
-      const j=randomInt(0,i);
-      [pool[i],pool[j]]=[pool[j],pool[i]];
-    }
-
+    shuffle(pool);
     picked.push(...pool.slice(0,need));
 
-  }else{
+  } else {
 
-    for(let i=0;i<need;i++){
+    for(let i=0;i<need;i++) {
       picked.push(pool[randomInt(0,pool.length-1)]);
     }
 
   }
 
-  if($('sort').checked){
+  if($("sort").checked) {
     picked.sort((a,b)=>a-b);
+  } else {
+    shuffle(picked);
   }
 
-  lastResults = picked;
+  lastResults=picked;
 
-  const box = $('results');
-  box.innerHTML = '';
+  const box=$("results");
+  box.innerHTML="";
 
-  $('status').textContent = '抽選中...';
+  $("status").textContent="抽選中…";
 
-  picked.forEach((n,i)=>{
+  const useAnimation=$("animation").checked;
 
-    animationTimer.push(setTimeout(()=>{
+  picked.forEach((number,index)=> {
 
-      const ball = document.createElement('span');
+    const reveal=()=> {
 
-      ball.className = 'ball';
-      ball.textContent = n;
+      const ball=document.createElement("span");
+
+      ball.className="ball";
+      ball.textContent=number;
+
+      if(!useAnimation) {
+        ball.style.animation="none";
+      }
 
       box.appendChild(ball);
 
-      if(i === picked.length-1){
-        $('status').textContent =
-          `完成 · 共 ${picked.length} 個`;
+      if(index===picked.length-1) {
+        $("status").textContent=`完成 · 共 ${picked.length} 個`;
       }
 
-    },i*170));
+    };
+
+    if(useAnimation) {
+      setTimeout(reveal,index*170);
+    } else {
+      reveal();
+    }
 
   });
 
-  if(picked.length === 0){
-    $('status').textContent = '沒有結果';
+}
+
+// 複製結果
+$("copy").addEventListener("click",async()=> {
+
+  if(!lastResults.length) {
+    return showError("目前沒有可複製的結果。");
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(lastResults.join(", "));
+
+    $("status").textContent="已複製結果";
+    showError("");
+
+  } catch(error) {
+
+    showError("無法自動複製，請手動選取結果。");
+
+  }
+
+});
+
+// 清除
+$("clear").addEventListener("click",()=> {
+
+  lastResults=[];
+
+  $("results").innerHTML=
+    '<span class="empty">設定條件後，按下開始抽選</span>';
+
+  $("status").textContent="已清除";
+
+  showError("");
+
+});
+
+// 主題顏色
+function setAccent(color) {
+
+  currentAccent=color;
+
+  document.documentElement.style.setProperty("--accent",color);
+
+  document.querySelectorAll(".theme-btn").forEach(button=> {
+
+    button.classList.toggle(
+      "selected",
+      button.dataset.color===color
+    );
+
+  });
+
+}
+
+// 顯示模式
+function setMode(mode) {
+
+  document.body.classList.remove("light");
+
+  if(mode==="light") {
+    document.body.classList.add("light");
+  }
+
+  if(mode==="system") {
+
+    const light=window.matchMedia(
+      "(prefers-color-scheme: light)"
+    ).matches;
+
+    document.body.classList.toggle("light",light);
+
   }
 
 }
 
-$('generate').addEventListener('click',generate);
+// 儲存設定
+function saveSettings() {
 
-$('copy').addEventListener('click',async()=>{
+  const settings={
+    mode:$("displayMode").value,
+    accent:currentAccent,
+    fontSize:Number($("fontSize").value),
+    background:$("backgroundColor").value,
+    animation:$("animation").checked
+  };
 
-  if(!lastResults.length){
-    return showError('目前沒有可複製的結果。');
+  localStorage.setItem(
+    "indel_visitor_settings",
+    JSON.stringify(settings)
+  );
+
+}
+
+// 套用設定
+function applySettings(settings) {
+
+  $("displayMode").value=settings.mode;
+  $("fontSize").value=settings.fontSize;
+  $("backgroundColor").value=settings.background;
+  $("animation").checked=settings.animation;
+
+  $("fontLabel").textContent=settings.fontSize+" px";
+
+  setMode(settings.mode);
+  setAccent(settings.accent);
+
+  document.documentElement.style.setProperty(
+    "--font-size",
+    settings.fontSize+"px"
+  );
+
+  if(settings.mode==="light") {
+    document.documentElement.style.setProperty("--bg","#f1f5f9");
+  } else {
+    document.documentElement.style.setProperty(
+      "--bg",
+      settings.background
+    );
   }
 
-  try{
+}
 
-    await navigator.clipboard.writeText(
-      lastResults.join(', ')
+// 載入設定
+function loadSettings() {
+
+  try {
+
+    const saved=localStorage.getItem("indel_visitor_settings");
+
+    const settings=saved
+      ? {...defaultSettings,...JSON.parse(saved)}
+      : defaultSettings;
+
+    applySettings(settings);
+
+  } catch(error) {
+
+    applySettings(defaultSettings);
+
+  }
+
+}
+
+// 主題按鈕
+document.querySelectorAll(".theme-btn").forEach(button=> {
+
+  button.addEventListener("click",()=> {
+
+    setAccent(button.dataset.color);
+    saveSettings();
+
+  });
+
+});
+
+// 模式變更
+$("displayMode").addEventListener("change",()=> {
+
+  setMode($("displayMode").value);
+  saveSettings();
+
+});
+
+// 字體變更
+$("fontSize").addEventListener("input",()=> {
+
+  const size=Number($("fontSize").value);
+
+  $("fontLabel").textContent=size+" px";
+
+  document.documentElement.style.setProperty(
+    "--font-size",
+    size+"px"
+  );
+
+  saveSettings();
+
+});
+
+// 背景變更
+$("backgroundColor").addEventListener("input",()=> {
+
+  if($("displayMode").value!=="light") {
+
+    document.documentElement.style.setProperty(
+      "--bg",
+      $("backgroundColor").value
     );
 
-    $('status').textContent = '已複製到剪貼簿';
-    showError('');
-
-  }catch(e){
-
-    showError('瀏覽器未允許自動複製，請手動選取。');
-
   }
 
-});
-
-$('clear').addEventListener('click',()=>{
-
-  animationTimer.forEach(clearTimeout);
-  animationTimer = [];
-
-  lastResults = [];
-
-  $('results').innerHTML =
-    '<span class="hint">設定條件後，按下「開始抽選」</span>';
-
-  $('status').textContent = '已清除';
-
-  showError('');
+  saveSettings();
 
 });
+
+// 動畫變更
+$("animation").addEventListener("change",saveSettings);
+
+// 還原設定
+$("resetSettings").addEventListener("click",()=> {
+
+  applySettings(defaultSettings);
+
+  saveSettings();
+
+});
+
+// 抽選按鈕
+$("generate").addEventListener("click",generate);
+
+// 啟動
+loadSettings();
 
 </script>
+
 </body>
 </html>
-
