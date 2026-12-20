@@ -1,931 +1,412 @@
+
 <!DOCTYPE html>
-
 <html lang="zh-Hant">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>互動亂數產生器 | Random Number Generator</title>
 
 <style>
-
 :root {
-
-  --bg:#080d1b;
-
-  --panel:#111a2e;
-
-  --line:#263653;
-
   --text:#eef4ff;
-
   --muted:#9aabc7;
-
   --accent:#72e5ff;
-
+  --line:#263653;
 }
-
-* { box-sizing:border-box; }
-
-body {
-
-  margin:0;
-
-  min-height:100vh;
-
-  padding:28px 16px;
-
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:28px 16px;
   font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-
   color:var(--text);
-
   background:
-
     radial-gradient(ellipse at 50% -15%,#233b69 0%,transparent 48%),
-
     linear-gradient(145deg,#080d1b,#10172b 65%,#090e1c);
-
 }
-
-main {
-
-  width:min(760px,100%);
-
-  margin:0 auto;
-
-}
-
-header {
-
-  text-align:center;
-
-  margin:12px 0 26px;
-
-}
-
-.eyebrow {
-
-  color:var(--accent);
-
-  font-size:.78rem;
-
-  letter-spacing:.22em;
-
-  font-weight:800;
-
-}
-
-h1 {
-
-  font-size:clamp(2rem,6vw,3rem);
-
-  margin:8px 0;
-
+main{width:min(760px,100%);margin:auto}
+header{text-align:center;margin:12px 0 26px}
+.eyebrow{color:var(--accent);font-size:.78rem;letter-spacing:.22em;font-weight:800}
+h1{
+  font-size:clamp(2rem,6vw,3rem);margin:8px 0;
   background:linear-gradient(90deg,#fff,var(--accent),#c4b5fd);
-
-  background-clip:text;
-
-  color:transparent;
-
+  background-clip:text;color:transparent;
 }
-
-.subtitle {
-
-  color:var(--muted);
-
-  margin:0;
-
-  line-height:1.7;
-
-}
-
-.panel {
-
+.subtitle{color:var(--muted);margin:0;line-height:1.7}
+.panel{
   background:linear-gradient(150deg,rgba(22,34,58,.96),rgba(14,22,40,.96));
-
-  border:1px solid var(--line);
-
-  border-radius:22px;
-
-  padding:22px;
-
-  box-shadow:0 20px 70px #0006;
-
+  border:1px solid var(--line);border-radius:22px;
+  padding:22px;box-shadow:0 20px 70px #0006;
 }
-
-.grid {
-
-  display:grid;
-
-  grid-template-columns:repeat(2,minmax(0,1fr));
-
-  gap:15px;
-
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:.9rem;color:#c8d6ef;font-weight:650;line-height:1.5}
+input{
+  width:100%;background:#0a1223;border:1px solid #304361;
+  border-radius:11px;padding:12px 13px;color:var(--text);
+  font:inherit;outline:none;
 }
-
-.field {
-
-  display:flex;
-
-  flex-direction:column;
-
-  gap:7px;
-
-}
-
-label {
-
-  font-size:.9rem;
-
-  color:#c8d6ef;
-
-  font-weight:650;
-
-  line-height:1.5;
-
-}
-
-input {
-
-  width:100%;
-
-  background:#0a1223;
-
-  border:1px solid #304361;
-
-  border-radius:11px;
-
-  padding:12px 13px;
-
-  color:var(--text);
-
-  font:inherit;
-
-  outline:none;
-
-}
-
-input:focus {
-
-  border-color:var(--accent);
-
-  box-shadow:0 0 0 3px #72e5ff20;
-
-}
-
-.hint {
-
-  font-size:.78rem;
-
-  color:var(--muted);
-
-  margin-top:2px;
-
-  line-height:1.5;
-
-}
-
-.options {
-
-  display:flex;
-
-  flex-wrap:wrap;
-
-  gap:14px;
-
-  margin:18px 0;
-
-}
-
-.check {
-
-  display:flex;
-
-  align-items:center;
-
-  gap:8px;
-
-  color:#d9e5fa;
-
-  font-size:.9rem;
-
-}
-
-.check input {
-
-  width:17px;
-
-  height:17px;
-
-  accent-color:#72e5ff;
-
-}
-
-.actions {
-
-  display:flex;
-
-  gap:10px;
-
-  flex-wrap:wrap;
-
-}
-
-button {
-
-  border:0;
-
-  border-radius:12px;
-
-  padding:12px 18px;
-
-  font:inherit;
-
-  font-weight:750;
-
-  cursor:pointer;
-
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #72e5ff20}
+.hint{font-size:.78rem;color:var(--muted);line-height:1.5}
+.options{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.check{display:flex;align-items:center;gap:8px;color:#d9e5fa;font-size:.9rem}
+.check input{width:17px;height:17px;accent-color:#72e5ff}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{
+  border:0;border-radius:12px;padding:12px 18px;
+  font:inherit;font-weight:750;cursor:pointer;
   transition:transform .15s,filter .15s;
-
 }
-
-button:hover {
-
-  filter:brightness(1.12);
-
-  transform:translateY(-1px);
-
-}
-
-button:active {
-
-  transform:translateY(1px);
-
-}
-
-.primary {
-
-  flex:1;
-
-  min-width:180px;
-
-  color:#061321;
-
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.primary{
+  flex:1;min-width:180px;color:#061321;
   background:linear-gradient(100deg,#72e5ff,#a5f3fc);
-
 }
-
-.secondary {
-
-  color:#dce8ff;
-
-  background:#263653;
-
-  border:1px solid #3b5277;
-
+.secondary{color:#dce8ff;background:#263653;border:1px solid #3b5277}
+.result-wrap{
+  margin-top:22px;padding:18px;border:1px solid #304361;
+  border-radius:17px;background:#091326;
 }
-
-.result-wrap {
-
-  margin-top:22px;
-
-  padding:18px;
-
-  border:1px solid #304361;
-
-  border-radius:17px;
-
-  background:#091326;
-
-}
-
-.result-head {
-
-  display:flex;
-
-  justify-content:space-between;
-
-  align-items:center;
-
-  gap:10px;
-
-  margin-bottom:14px;
-
-}
-
-.result-head strong {
-
-  font-size:1rem;
-
-}
-
-#status {
-
-  font-size:.8rem;
-
-  color:var(--muted);
-
-}
-
-#results {
-
-  display:flex;
-
-  flex-wrap:wrap;
-
-  gap:10px;
-
-  min-height:62px;
-
-  align-items:center;
-
-}
-
-.ball {
-
-  width:58px;
-
-  height:58px;
-
-  display:grid;
-
-  place-items:center;
-
-  border-radius:50%;
-
-  font-size:1.25rem;
-
-  font-weight:850;
-
-  color:#081426;
-
+.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+#status{font-size:.8rem;color:var(--muted)}
+#results{display:flex;flex-wrap:wrap;gap:10px;min-height:62px;align-items:center}
+.ball{
+  width:58px;height:58px;display:grid;place-items:center;
+  border-radius:50%;font-size:1.25rem;font-weight:850;color:#081426;
   background:linear-gradient(145deg,#a5f3fc,#60a5fa);
-
   box-shadow:0 5px 18px #60a5fa35;
-
   animation:pop .42s cubic-bezier(.2,.9,.3,1.25) both;
-
 }
-
-.ball:nth-child(3n) {
-
-  background:linear-gradient(145deg,#ddd6fe,#a78bfa);
-
+.ball:nth-child(3n){background:linear-gradient(145deg,#ddd6fe,#a78bfa)}
+.ball:nth-child(3n+2){background:linear-gradient(145deg,#bbf7d0,#34d399)}
+@keyframes pop{
+  0%{opacity:0;transform:scale(.25) rotate(-25deg)}
+  70%{transform:scale(1.12) rotate(5deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
 }
-
-.ball:nth-child(3n+2) {
-
-  background:linear-gradient(145deg,#bbf7d0,#34d399);
-
+.empty{color:#7184a5;font-size:.9rem;line-height:1.6}
+.error{color:#fda4af;margin-top:12px;font-size:.88rem;min-height:1.2em;line-height:1.5}
+.footer{color:#7184a5;text-align:center;font-size:.78rem;line-height:1.7;margin:18px 0}
+.code-area{
+  margin-top:18px;padding:15px;
+  background:#0b1427;border:1px solid #304361;border-radius:14px;
 }
-
-@keyframes pop {
-
-  0% {opacity:0;transform:scale(.25) rotate(-25deg)}
-
-  70% {transform:scale(1.12) rotate(5deg)}
-
-  100% {opacity:1;transform:scale(1) rotate(0)}
-
+.code-area input{margin-top:8px}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .panel{padding:17px}
+  .ball{width:51px;height:51px}
 }
-
-.empty {
-
-  color:#7184a5;
-
-  font-size:.9rem;
-
-}
-
-.error {
-
-  color:#fda4af;
-
-  margin-top:12px;
-
-  font-size:.88rem;
-
-  min-height:1.2em;
-
-  line-height:1.5;
-
-}
-
-.footer {
-
-  color:#7184a5;
-
-  text-align:center;
-
-  font-size:.78rem;
-
-  line-height:1.7;
-
-  margin:18px 0;
-
-}
-
-@media(max-width:520px) {
-
-  .grid {grid-template-columns:1fr}
-
-  .panel {padding:17px}
-
-  .ball {width:51px;height:51px}
-
-}
-
 </style>
-
 </head>
 
 <body>
-
 <main>
 
 <header>
-
   <div class="eyebrow">RANDOM NUMBER LAB</div>
-
   <h1>互動亂數產生器</h1>
-
   <p class="subtitle">
-
     自訂範圍、排除數字，讓每次抽選都更符合需求。<br>
-
     Customize your range and exclusions for every draw.
-
   </p>
-
 </header>
 
 <section class="panel">
 
   <div class="grid">
-
     <div class="field">
-
       <label for="min">最小值 / Minimum</label>
-
       <input id="min" type="number" value="1">
-
     </div>
 
     <div class="field">
-
       <label for="max">最大值 / Maximum</label>
-
       <input id="max" type="number" value="100">
-
     </div>
 
     <div class="field">
-
       <label for="count">產生數量 / Number of Results</label>
-
       <input id="count" type="number" min="1" max="500" value="5">
-
     </div>
 
     <div class="field">
-
       <label for="exclude">排除數字 / Excluded Numbers</label>
-
       <input id="exclude" type="text" placeholder="例如：3, 7, 9 / e.g. 3, 7, 9">
-
       <span class="hint">
-
         多個數字請用逗號或空格分隔。<br>
-
         Separate numbers with commas or spaces.
-
       </span>
-
     </div>
-
   </div>
 
   <div class="options">
-
     <label class="check">
-
       <input id="unique" type="checkbox" checked>
-
       不產生重複數字 / No Duplicates
-
     </label>
 
     <label class="check">
-
       <input id="sort" type="checkbox">
-
       結果由小到大排列 / Sort Ascending
-
     </label>
-
   </div>
 
-  <div class="actions">
+  <div class="code-area">
+    <label for="accessCode">
+      特殊抽選代碼 / Special Draw Code
+    </label>
+    <input
+      id="accessCode"
+      type="password"
+      placeholder="請輸入代碼 / Enter code"
+      autocomplete="off"
+      spellcheck="false"
+    >
+    <span class="hint">
+      不輸入代碼：正常隨機抽選。<br>
+      輸入指定代碼：啟用特殊抽選模式。<br>
+      Leave blank for normal random mode.
+    </span>
+  </div>
 
+  <div class="actions" style="margin-top:18px">
     <button class="primary" id="generate">
-
       ✦ 開始抽選 / Generate
-
     </button>
-
     <button class="secondary" id="copy">
-
       複製結果 / Copy
-
     </button>
-
     <button class="secondary" id="clear">
-
       清除 / Clear
-
     </button>
-
   </div>
 
   <div class="error" id="error" role="alert"></div>
 
   <div class="result-wrap">
-
     <div class="result-head">
-
       <strong>抽選結果 / Results</strong>
-
       <span id="status">等待開始 / Ready</span>
-
     </div>
 
     <div id="results">
-
       <span class="empty">
-
         設定條件後，按下開始抽選。<br>
-
         Set your options and press Generate.
-
       </span>
-
     </div>
-
   </div>
 
 </section>
 
 <p class="footer">
-
   所有抽選都在你的瀏覽器本機完成，不會上傳資料。<br>
-
   All draws are processed locally in your browser.<br><br>
-
   此為給107班抽籤用｜製作人：Jason<br>
-
   For Class 107 lottery use | Created by Jason
-
 </p>
 
 </main>
 
 <script>
-
 const $ = id => document.getElementById(id);
 
 let lastResults = [];
-
-// 固定包含數字，只在程式碼中設定
-
-// Fixed number, configured in the source code
-
-const FIXED_NUMBERS = [5];
+let drawTimers = [];
 
 const parseList = s =>
-
   s.trim()
-
     ? s.split(/[,\s，、]+/).filter(Boolean).map(Number)
-
     : [];
 
 function randomInt(min,max) {
-
   return Math.floor(Math.random()*(max-min+1))+min;
-
 }
 
 function shuffle(array) {
-
   const result = [...array];
 
   for(let i=result.length-1;i>0;i--) {
-
     const j=randomInt(0,i);
-
     [result[i],result[j]]=[result[j],result[i]];
-
   }
 
   return result;
+}
 
+function stopAnimation() {
+  drawTimers.forEach(timer => clearTimeout(timer));
+  drawTimers = [];
 }
 
 function showError(msg) {
-
   $("error").textContent = msg;
-
 }
 
 function generate() {
-
   showError("");
+  stopAnimation();
 
   const min = Number($("min").value);
-
   const max = Number($("max").value);
-
   const count = Number($("count").value);
-
   const excluded = parseList($("exclude").value);
-
   const unique = $("unique").checked;
+  const code = $("accessCode").value.trim();
 
+  // 特殊代碼：8964 固定包含數字 5
+  let mode = "normal";
+  let specialNumber = null;
+
+  if(code === "8964") {
+    mode = "include";
+    specialNumber = 5;
+  } else if(code !== "") {
+    showError("代碼錯誤 / Invalid code.");
+    return;
+  }
+
+  // 基本資料檢查
   if(
-
-    !Number.isInteger(min) ||
-
-    !Number.isInteger(max) ||
-
+    !Number.isSafeInteger(min) ||
+    !Number.isSafeInteger(max) ||
     min > max
-
   ) {
-
-    showError(
-
-      "請輸入有效的整數範圍，且最小值不可大於最大值。 / Enter a valid integer range. Minimum cannot exceed maximum."
-
-    );
-
+    showError("請輸入有效的整數範圍。 / Enter a valid integer range.");
     return;
-
   }
 
-  if(!Number.isInteger(count)||count<1||count>500) {
-
-    showError(
-
-      "產生數量請設定為 1～500 的整數。 / Number of results must be an integer from 1 to 500."
-
-    );
-
+  if(!Number.isInteger(count) || count < 1 || count > 500) {
+    showError("產生數量請設定為 1～500。 / Number of results must be 1–500.");
     return;
-
   }
 
-  if(max-min>1000000) {
-
-    showError(
-
-      "數字範圍太大，請縮小範圍。 / The number range is too large. Please reduce it."
-
-    );
-
+  if(max - min > 1000000) {
+    showError("數字範圍太大。 / The number range is too large.");
     return;
-
   }
 
-  if(
-
-    excluded.some(n=>!Number.isInteger(n))
-
-  ) {
-
-    showError(
-
-      "排除數字只能輸入整數。 / Excluded numbers must be integers."
-
-    );
-
+  if(excluded.some(n => !Number.isSafeInteger(n))) {
+    showError("排除數字只能輸入有效整數。 / Excluded numbers must be valid integers.");
     return;
-
   }
 
-  if(excluded.some(n=>n<min||n>max)) {
-
-    showError(
-
-      "排除數字必須在設定範圍內。 / Excluded numbers must be within the selected range."
-
-    );
-
+  if(excluded.some(n => n < min || n > max)) {
+    showError("排除數字必須在設定範圍內。 / Excluded numbers must be within the selected range.");
     return;
-
   }
 
-  if(FIXED_NUMBERS.some(n=>n<min||n>max)) {
-
-    showError(
-
-      "設定範圍必須包含固定數字。 / The selected range must include the fixed number."
-
-    );
-
+  // 固定數字檢查
+  if(mode === "include" &&
+     (specialNumber < min || specialNumber > max)) {
+    showError("使用此代碼時，抽選範圍必須包含 5。 / The range must include 5.");
     return;
-
   }
 
-  if(FIXED_NUMBERS.some(n=>excluded.includes(n))) {
-
-    showError(
-
-      "固定數字不能被排除。 / The fixed number cannot be excluded."
-
-    );
-
+  if(mode === "include" && excluded.includes(5)) {
+    showError("使用此代碼時不能排除數字 5。 / Number 5 cannot also be excluded.");
     return;
-
   }
 
-  if(unique&&count<FIXED_NUMBERS.length) {
+  // 建立抽選數字池
+  let pool = [];
 
-    showError(
+  for(let n = min; n <= max; n++) {
+    if(excluded.includes(n)) continue;
 
-      "產生數量不能少於固定數字數量。 / The result count cannot be smaller than the number of fixed values."
+    if(mode === "include" && n === specialNumber) continue;
 
-    );
+    pool.push(n);
+  }
 
+  // 固定數字只加入一次
+  const fixed = mode === "include" ? [specialNumber] : [];
+  const need = count - fixed.length;
+
+  if(unique && pool.length < need) {
+    showError("可抽取的數字不足，請調整範圍或數量。 / Not enough available numbers. Adjust the range or count.");
     return;
-
   }
 
-  let pool=[];
-
-  for(let n=min;n<=max;n++) {
-
-    if(
-
-      !excluded.includes(n) &&
-
-      !FIXED_NUMBERS.includes(n)
-
-    ) {
-
-      pool.push(n);
-
-    }
-
-  }
-
-  const need=count-FIXED_NUMBERS.length;
-
-  if(unique&&pool.length<need) {
-
-    showError(
-
-      "可抽取的數字不足，請調整範圍或排除條件。 / Not enough available numbers. Adjust the range or exclusions."
-
-    );
-
+  if(!unique && pool.length === 0 && need > 0) {
+    showError("沒有可抽取的數字。 / No numbers are available.");
     return;
-
   }
 
-  if(!unique&&pool.length===0&&need>0) {
-
-    showError(
-
-      "沒有可抽取的數字，請調整排除條件。 / No numbers are available. Adjust the exclusions."
-
-    );
-
-    return;
-
-  }
-
-  let picked=[...FIXED_NUMBERS];
+  // 抽選
+  let picked = [...fixed];
 
   if(unique) {
-
     picked.push(...shuffle(pool).slice(0,need));
-
   } else {
-
-    for(let i=0;i<need;i++) {
-
+    for(let i = 0; i < need; i++) {
       picked.push(pool[randomInt(0,pool.length-1)]);
-
     }
-
   }
 
   if($("sort").checked) {
-
-    picked.sort((a,b)=>a-b);
-
+    picked.sort((a,b) => a-b);
   } else {
-
-    picked=shuffle(picked);
-
+    picked = shuffle(picked);
   }
 
-  lastResults=picked;
+  lastResults = picked;
 
-  const box=$("results");
+  const box = $("results");
+  box.innerHTML = "";
 
-  box.innerHTML="";
+  $("status").textContent = "抽選中… / Drawing…";
 
-  $("status").textContent="抽選中… / Drawing…";
-
-  picked.forEach((n,i)=>{
-
-    setTimeout(()=>{
-
-      const ball=document.createElement("span");
-
-      ball.className="ball";
-
-      ball.textContent=n;
-
+  picked.forEach((n,i) => {
+    const timer = setTimeout(() => {
+      const ball = document.createElement("span");
+      ball.className = "ball";
+      ball.textContent = n;
       box.appendChild(ball);
 
-      if(i===picked.length-1) {
-
-        $("status").textContent=
-
+      if(i === picked.length - 1) {
+        $("status").textContent =
           `完成 · 共 ${picked.length} 個 / Done · ${picked.length} results`;
-
+        drawTimers = [];
       }
-
     },i*170);
 
+    drawTimers.push(timer);
   });
-
 }
 
 $("generate").addEventListener("click",generate);
 
-$("copy").addEventListener("click",async()=>{
-
+$("copy").addEventListener("click",async() => {
   if(!lastResults.length) {
-
-    showError(
-
-      "目前沒有可複製的結果。 / There are no results to copy."
-
-    );
-
+    showError("目前沒有可複製的結果。 / There are no results to copy.");
     return;
-
   }
 
   try {
-
     await navigator.clipboard.writeText(lastResults.join(", "));
-
-    $("status").textContent="已複製 / Copied";
-
+    $("status").textContent = "已複製 / Copied";
     showError("");
-
   } catch(e) {
-
-    showError(
-
-      "瀏覽器未允許自動複製，請手動選取結果。 / Automatic copying is unavailable. Please select the results manually."
-
-    );
-
+    showError("無法自動複製，請手動選取結果。 / Copy unavailable. Please select the results manually.");
   }
-
 });
 
-$("clear").addEventListener("click",()=>{
+$("clear").addEventListener("click",() => {
+  stopAnimation();
 
-  lastResults=[];
+  lastResults = [];
 
-  $("results").innerHTML=`
-
+  $("results").innerHTML = `
     <span class="empty">
-
       設定條件後，按下開始抽選。<br>
-
       Set your options and press Generate.
-
     </span>
-
   `;
 
-  $("status").textContent="已清除 / Cleared";
-
+  $("accessCode").value = "";
+  $("status").textContent = "已清除 / Cleared";
   showError("");
-
 });
-
 </script>
-
 </body>
-
 </html>
