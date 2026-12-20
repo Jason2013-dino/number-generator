@@ -1,65 +1,314 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>亂數產生器</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jason | 互動亂數產生器</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:28px 16px;background:#f4f6fb;color:#252b36;font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
-main{max-width:720px;margin:auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 10px 34px #1d315015}
-h1{text-align:center;margin:0 0 26px;font-size:clamp(27px,5vw,36px)}
-.fields{display:flex;justify-content:center;align-items:end;gap:12px;flex-wrap:wrap}
-label{display:grid;gap:7px;color:#596477;font-size:14px}
-input[type=number]{width:112px;padding:11px;border:1px solid #cbd2de;border-radius:9px;font-size:18px;text-align:center}
-.times{font-size:20px;padding-bottom:10px}
-.check{display:flex;align-items:center;justify-content:center;gap:9px;margin:22px 0;color:#4b5565}
-.check input{width:18px;height:18px}
-.actions{text-align:center;margin:20px 0 28px}
-button{border:0;border-radius:11px;padding:13px 30px;background:#1769e0;color:white;font-size:18px;font-weight:650;cursor:pointer}
-button:hover{background:#1058c2}
-h2{text-align:center;font-size:25px;font-weight:550;margin:0 0 14px}
-#results{min-height:112px;border:1px solid #cbd2de;border-radius:12px;padding:18px;display:flex;justify-content:center;align-items:center;align-content:center;gap:12px;flex-wrap:wrap}
-.num{min-width:54px;height:58px;padding:0 10px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#1858b8;font-size:25px;font-weight:750}
-.note{color:#7b8493;text-align:center;font-size:13px;margin:16px 0 0}
-#status{min-height:20px;color:#b23b35;font-size:14px;text-align:center;margin-top:12px}
-@media(max-width:480px){main{padding:22px 16px}.fields{gap:8px}input[type=number]{width:88px}.num{min-width:46px;height:52px}}
+:root {
+  color-scheme: dark;
+  --bg:#080d1b;
+  --panel:#111a2e;
+  --accent:#72e5ff;
+  --text:#eef4ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  padding:28px 16px;
+  font-family:system-ui,sans-serif;
+  color:var(--text);
+  background:radial-gradient(ellipse at 50% -15%,#233b69,transparent 48%),#080d1b;
+}
+main{width:min(760px,100%);margin:auto}
+header{text-align:center;margin:20px 0 28px}
+h1{
+  font-size:clamp(2rem,6vw,3rem);
+  background:linear-gradient(90deg,#fff,#72e5ff,#c4b5fd);
+  background-clip:text;
+  color:transparent;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid #263653;
+  border-radius:22px;
+  padding:22px;
+  box-shadow:0 20px 70px #0006;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+.field{display:flex;flex-direction:column;gap:7px}
+label{font-size:.9rem;color:#c8d6ef}
+input{
+  width:100%;
+  background:#0a1223;
+  border:1px solid #304361;
+  border-radius:11px;
+  padding:12px;
+  color:white;
+  font:inherit;
+}
+.options,.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:18px 0;
+}
+button{
+  border:0;
+  border-radius:12px;
+  padding:12px 18px;
+  font:inherit;
+  font-weight:bold;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.primary{
+  flex:1;
+  color:#061321;
+  background:linear-gradient(100deg,#72e5ff,#a5f3fc);
+}
+.secondary{color:white;background:#263653}
+.result-wrap{
+  margin-top:22px;
+  padding:18px;
+  border:1px solid #304361;
+  border-radius:17px;
+  background:#091326;
+}
+#results{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  min-height:62px;
+  align-items:center;
+}
+.ball{
+  width:58px;
+  height:58px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  font-size:1.25rem;
+  font-weight:850;
+  color:#081426;
+  background:linear-gradient(145deg,#a5f3fc,#60a5fa);
+  animation:pop .42s both;
+}
+@keyframes pop{
+  0%{opacity:0;transform:scale(.2) rotate(-25deg)}
+  70%{transform:scale(1.12)}
+  100%{opacity:1;transform:scale(1)}
+}
+.error{color:#fda4af;margin-top:12px}
+.hint{font-size:.78rem;color:#9aabc7}
+footer{text-align:center;color:#7184a5;margin:20px}
+@media(max-width:520px){
+  .grid{grid-template-columns:1fr}
+  .panel{padding:17px}
+  .ball{width:51px;height:51px}
+}
 </style>
 </head>
+
 <body>
 <main>
-<h1>亂數產生器</h1>
-<section class="fields">
-<label>最小值<input id="min" type="number" value="1"></label><span class="times">～</span>
-<label>最大值<input id="max" type="number" value="49"></label><span class="times">×</span>
-<label>產生數量<input id="count" type="number" value="5" min="1"></label>
+<header>
+  <div style="color:#72e5ff;letter-spacing:4px">JASON'S RANDOM LAB</div>
+  <h1>互動亂數產生器</h1>
+  <p>讓每一次抽選都更自由。</p>
+</header>
+
+<section class="panel">
+<div class="grid">
+  <div class="field">
+    <label>最小值</label>
+    <input id="min" type="number" value="1">
+  </div>
+  <div class="field">
+    <label>最大值</label>
+    <input id="max" type="number" value="100">
+  </div>
+  <div class="field">
+    <label>產生數量</label>
+    <input id="count" type="number" value="5" min="1" max="500">
+  </div>
+  <div class="field">
+    <label>排除數字</label>
+    <input id="exclude" placeholder="例如：3, 7, 9">
+    <span class="hint">用逗號或空格分隔</span>
+  </div>
+  <div class="field" style="grid-column:1/-1">
+    <label>固定包含數字</label>
+    <input id="include" placeholder="例如：5, 10">
+  </div>
+</div>
+
+<div class="options">
+  <label><input id="unique" type="checkbox" checked> 不重複</label>
+  <label><input id="sort" type="checkbox"> 由小到大</label>
+</div>
+
+<div class="actions">
+  <button class="primary" id="generate">✦ 開始抽選</button>
+  <button class="secondary" id="copy">複製結果</button>
+  <button class="secondary" id="clear">清除</button>
+</div>
+
+<div class="error" id="error"></div>
+
+<div class="result-wrap">
+  <strong>抽選結果</strong>
+  <p id="status">等待開始</p>
+  <div id="results">
+    <span class="hint">等待抽選...</span>
+  </div>
+</div>
 </section>
-<label class="check"><input id="unique" type="checkbox" checked> 不產生重複數字</label>
-<div class="actions"><button id="generate" type="button">產生</button></div>
-<h2>結果</h2>
-<div id="results" aria-live="polite"><span class="num">—</span></div>
-<div id="status" role="status"></div>
-<p class="note">每次產生結果都會包含固定數字 5，其餘數字依設定範圍隨機抽取。</p>
+
+<footer>JASON · RANDOM NUMBER LAB</footer>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-function shuffle(a){
-  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
-  return a;
+let lastResults = [];
+let animationTimer = [];
+
+function parseList(s){
+  return s.trim()
+    ? s.split(/[,\s，、]+/).filter(Boolean).map(Number)
+    : [];
 }
-function render(values){
-  $("results").replaceChildren(...values.map(n=>{const e=document.createElement("span");e.className="num";e.textContent=n;return e;}));
+
+function randomInt(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
 }
-$("generate").addEventListener("click",()=>{
-  const min=Number($("min").value), max=Number($("max").value), count=Number($("count").value), unique=$("unique").checked;
-  $("status").textContent="";
-  if(!Number.isInteger(min)||!Number.isInteger(max)||min>max){$("status").textContent="請輸入有效的整數範圍，且最小值不可大於最大值。";return;}
-  if(!Number.isInteger(count)||count<1||count>1000){$("status").textContent="產生數量請輸入 1 到 1000 的整數。";return;}
-  if(min>5||max<5){$("status").textContent="數字範圍必須包含 5，才能保證結果有 5。";return;}
-  const pool=Array.from({length:max-min+1},(_,i)=>min+i).filter(n=>n!==5);
-  if(unique && count>pool.length+1){$("status").textContent=`此範圍最多只能產生 ${pool.length+1} 個不重複數字（包含固定的 5）。`;return;}
-  const others=unique?shuffle([...pool]).slice(0,count-1):Array.from({length:count-1},()=>pool[Math.floor(Math.random()*pool.length)]);
-  render(shuffle([5,...others]));
+
+function error(msg){
+  $('error').textContent=msg;
+}
+
+function generate(){
+  animationTimer.forEach(clearTimeout);
+  animationTimer=[];
+
+  error('');
+
+  const min=Number($('min').value);
+  const max=Number($('max').value);
+  const count=Number($('count').value);
+
+  if(!Number.isInteger(min)||!Number.isInteger(max)||min>max)
+    return error('請輸入正確的數字範圍。');
+
+  if(!Number.isInteger(count)||count<1||count>500)
+    return error('數量必須在 1～500 之間。');
+
+  const excluded=parseList($('exclude').value);
+  const included=parseList($('include').value);
+
+  if([...excluded,...included].some(n=>!Number.isSafeInteger(n)))
+    return error('請只輸入有效整數。');
+
+  if([...excluded,...included].some(n=>n<min||n>max))
+    return error('固定及排除數字必須在範圍內。');
+
+  if(included.some(n=>excluded.includes(n)))
+    return error('不能同時固定包含及排除同一數字。');
+
+  const unique=$('unique').checked;
+  const fixed=[...new Set(included)];
+
+  if(unique&&fixed.length>count)
+    return error('固定包含數字超過抽選數量。');
+
+  let pool=[];
+
+  for(let n=min;n<=max;n++){
+    if(!excluded.includes(n)&&(!unique||!fixed.includes(n)))
+      pool.push(n);
+    if(n===Number.MAX_SAFE_INTEGER)break;
+  }
+
+  const need=count-(unique?fixed.length:included.length);
+
+  if(need<0)return error('固定包含數量不可超過抽選數量。');
+
+  if(unique&&pool.length<need)
+    return error('可抽選數字不足，請調整條件。');
+
+  if(!unique&&pool.length===0&&need>0)
+    return error('沒有可抽選的數字。');
+
+  let picked=[...fixed];
+
+  if(!unique)picked=[...included];
+
+  if(unique){
+    for(let i=pool.length-1;i>0;i--){
+      const j=randomInt(0,i);
+      [pool[i],pool[j]]=[pool[j],pool[i]];
+    }
+    picked.push(...pool.slice(0,need));
+  }else{
+    for(let i=0;i<need;i++)
+      picked.push(pool[randomInt(0,pool.length-1)]);
+  }
+
+  if($('sort').checked)picked.sort((a,b)=>a-b);
+
+  lastResults=picked;
+
+  const box=$('results');
+  box.innerHTML='';
+  $('status').textContent='抽選中...';
+
+  picked.forEach((n,i)=>{
+    animationTimer.push(setTimeout(()=>{
+      const ball=document.createElement('span');
+      ball.className='ball';
+      ball.textContent=n;
+      box.appendChild(ball);
+
+      if(i===picked.length-1)
+        $('status').textContent=`完成 · 共 ${picked.length} 個`;
+    },i*170));
+  });
+
+  if(!picked.length)$('status').textContent='沒有結果';
+}
+
+$('generate').addEventListener('click',generate);
+
+$('copy').addEventListener('click',async()=>{
+  if(!lastResults.length)
+    return error('目前沒有結果。');
+
+  try{
+    await navigator.clipboard.writeText(lastResults.join(', '));
+    $('status').textContent='已複製！';
+    error('');
+  }catch(e){
+    error('無法自動複製，請手動選取。');
+  }
+});
+
+$('clear').addEventListener('click',()=>{
+  animationTimer.forEach(clearTimeout);
+  animationTimer=[];
+  lastResults=[];
+  $('results').innerHTML='<span class="hint">等待抽選...</span>';
+  $('status').textContent='已清除';
+  error('');
 });
 </script>
 </body>
 </html>
+
+
